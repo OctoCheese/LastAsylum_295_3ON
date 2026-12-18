@@ -44,6 +44,24 @@
     .toast-show {
       animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-animate {
+      animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
   </style>
 </head>
 
@@ -130,11 +148,92 @@
   </div>
 
   <!-- 플로팅 토스트 알림 (alert 대신 사용) -->
-  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap">
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-full bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap">
     <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
     </svg>
     <span id="toastMessage"></span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 모달 1: 부흥의 시대 간단 요약 (4개 국어) -->
+  <!-- ===================================================================== -->
+  <div id="revivalSummaryModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/65 backdrop-blur-sm" onclick="handleBackdropClick(event, 'revivalSummaryModal')">
+    <div class="modal-animate w-full max-w-[600px] max-h-[90vh] sm:max-h-[86vh] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 shadow-2xl flex flex-col overflow-hidden">
+      <!-- 모달 헤더 -->
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-950 text-white shrink-0">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <span id="summaryModalBadge" class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 mb-1"></span>
+            <h3 id="summaryModalTitle" class="text-base sm:text-lg font-extrabold tracking-tight leading-snug"></h3>
+          </div>
+          <button type="button" onclick="closeModal('revivalSummaryModal')" aria-label="Close"
+            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <!-- 모달 내부 언어 스위처 -->
+        <div class="mt-3 flex items-center gap-1.5">
+          <button type="button" data-modal-lang="ko" onclick="setLanguage('ko')" class="modal-lang-btn px-2.5 py-1 text-[11px] font-semibold rounded-full transition-all">한국어</button>
+          <button type="button" data-modal-lang="en" onclick="setLanguage('en')" class="modal-lang-btn px-2.5 py-1 text-[11px] font-semibold rounded-full transition-all">ENG</button>
+          <button type="button" data-modal-lang="ru" onclick="setLanguage('ru')" class="modal-lang-btn px-2.5 py-1 text-[11px] font-semibold rounded-full transition-all">RUS</button>
+          <button type="button" data-modal-lang="es" onclick="setLanguage('es')" class="modal-lang-btn px-2.5 py-1 text-[11px] font-semibold rounded-full transition-all">ESP</button>
+        </div>
+      </div>
+
+      <!-- 모달 본문 -->
+      <div id="summaryModalBody" class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-3.5 bg-slate-50/70 dark:bg-slate-950/60"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 모달 2: 영주 특기 추천 스킬 (솜씨 좋은 장인 / 군단 통솔자 · 4개 국어) -->
+  <!-- ===================================================================== -->
+  <div id="lordSkillModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-sm" onclick="handleBackdropClick(event, 'lordSkillModal')">
+    <div class="modal-animate w-full max-w-[1040px] h-[92vh] sm:h-[90vh] rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 shadow-2xl flex flex-col overflow-hidden">
+      <!-- 상단 고정 헤더 (직업별 컬러 자동 변경) -->
+      <div id="skillModalHeader" class="px-4 sm:px-6 py-4 text-white shrink-0 transition-colors duration-300">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h3 id="skillModalTitle" class="text-base sm:text-xl font-extrabold tracking-tight leading-snug"></h3>
+            <p id="skillModalSubNote" class="mt-1 text-xs sm:text-[13px] text-amber-200/95 font-medium leading-snug"></p>
+          </div>
+          <button type="button" onclick="closeModal('lordSkillModal')" aria-label="Close"
+            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- 탭 전환 + 추천 필터 + 언어 스위처 -->
+        <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
+          <!-- 솜씨 좋은 장인 / 군단 통솔자 탭 -->
+          <div class="inline-flex p-1 rounded-xl bg-black/25 border border-white/15">
+            <button type="button" id="tabHandyman" onclick="setSkillBranch('handyman')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all"></button>
+            <button type="button" id="tabCommander" onclick="setSkillBranch('commander')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all"></button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- 추천 스킬만 보기 토글 -->
+            <button type="button" id="recFilterBtn" onclick="toggleRecommendedOnly()"
+              class="px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all flex items-center gap-1.5">
+            </button>
+            <!-- 모달 내부 언어 스위처 -->
+            <div class="inline-flex items-center gap-1 bg-black/20 p-0.5 rounded-full border border-white/10">
+              <button type="button" data-modal-lang="ko" onclick="setLanguage('ko')" class="modal-lang-btn px-2 py-1 text-[10px] font-semibold rounded-full transition-all">한국어</button>
+              <button type="button" data-modal-lang="en" onclick="setLanguage('en')" class="modal-lang-btn px-2 py-1 text-[10px] font-semibold rounded-full transition-all">ENG</button>
+              <button type="button" data-modal-lang="ru" onclick="setLanguage('ru')" class="modal-lang-btn px-2 py-1 text-[10px] font-semibold rounded-full transition-all">RUS</button>
+              <button type="button" data-modal-lang="es" onclick="setLanguage('es')" class="modal-lang-btn px-2 py-1 text-[10px] font-semibold rounded-full transition-all">ESP</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 스킬트리 스크롤 본문 -->
+      <div id="skillModalBody" class="flex-1 overflow-y-auto custom-scroll p-3.5 sm:p-5 bg-slate-100/90 dark:bg-slate-950/90"></div>
+
+      <!-- 하단 공식 가이드 연결 푸터 -->
+      <div id="skillModalFooter" class="px-4 py-3 text-center bg-slate-900 dark:bg-black text-slate-200 border-t border-slate-800 shrink-0 text-xs"></div>
+    </div>
   </div>
 
   <script>
@@ -345,27 +444,41 @@
               url: 'https://wiki-last-asylum.com/en/wiki/origin-of-the-curse'
             },
             {
-              icon: 'crown',
-              color: 'amber',
-              badge: 'EVENT',
-              badgeStyle: 'amber',
+              icon: 'scroll',
+              color: 'indigo',
+              badge: 'GUIDE',
+              badgeStyle: 'indigo',
+              action: 'openRevivalSummary',
               title: {
-                ko: '부흥의 시대 : 영주 스킬',
-                en: 'Era of Revival : Lord Skills',
-                ru: 'Эпоха возрождения : Навыки лорда',
-                es: 'Era del Renacimiento : Habilidades del Señor'
+                ko: '부흥의 시대 간단 요약',
+                en: 'Era of Revival Quick Guide',
+                ru: 'Эра возрождения: краткий гайд',
+                es: 'Resumen: Era del Renacimiento'
               },
               subtitle: {
-                ko: '영주 전문화 스킬 · 레벨 정보 안내',
-                en: 'Lord specialty skills & level guide',
-                ru: 'Навыки специализации лорда и уровни',
-                es: 'Habilidades de especialidad y niveles del Señor'
+                ko: '저항력 · 영주 특기 · 영웅 각성 · 전용 무기 · 클레아 UR',
+                en: 'Resistance · Lord Specialty · Awakening · Exclusive Weapons · Claire UR',
+                ru: 'Сопротивление · Специализация · Пробуждение · Оружие · Клэр UR',
+                es: 'Resistencia · Especialidad · Despertar · Armas · Claire UR'
+              }
+            },
+            {
+              icon: 'crown',
+              color: 'amber',
+              badge: 'BUILD',
+              badgeStyle: 'amber',
+              action: 'openLordSkills',
+              title: {
+                ko: '영주 특기 추천 스킬',
+                en: 'Lord Specialty Skill Builds',
+                ru: 'Рекомендуемые навыки лорда',
+                es: 'Habilidades Recomendadas del Señor'
               },
-              url: {
-                ko: 'https://lastasylum.gg/ko/lord',
-                en: 'https://lastasylum.gg/en/lord',
-                ru: 'https://lastasylum.gg/ru/lord',
-                es: 'https://lastasylum.gg/en/lord'
+              subtitle: {
+                ko: '솜씨 좋은 장인(부흥) · 군단 통솔자(부흥) Lv.1~40 트리',
+                en: 'Handyman (Revival) · Legion Commander (Revival) Lv.1–40 Tree',
+                ru: 'Умелец (Возрождение) · Командир легиона (Возрождение) ур. 1–40',
+                es: 'Artesano (Renacimiento) · Comandante de Legión (Renacimiento) Nv.1–40'
               }
             }
           ]
@@ -386,6 +499,1222 @@
           ru: 'Ссылка скопирована в буфер обмена!',
           es: '¡Enlace copiado al portapapeles!'
         }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * [부흥의 시대 간단 요약 데이터 - REVIVAL_SUMMARY_DATA]
+     * 첨부하신 1번 시트('부흥의 시대 간단하게 보기') 내용을 4개 국어로 반영
+     * =========================================================================
+     */
+    const REVIVAL_SUMMARY_DATA = {
+      badge: {
+        ko: 'ERA OF REVIVAL · 핵심 가이드',
+        en: 'ERA OF REVIVAL · QUICK GUIDE',
+        ru: 'ЭРА ВОЗРОЖДЕНИЯ · КРАТКИЙ ГАЙД',
+        es: 'ERA DEL RENACIMIENTO · GUÍA RÁPIDA'
+      },
+      title: {
+        ko: '부흥의 시대 간단하게 보기',
+        en: 'Era of Revival at a Glance',
+        ru: 'Эра возрождения: краткий обзор',
+        es: 'Era del Renacimiento de un Vistazo'
+      },
+      sections: [
+        {
+          num: 1,
+          accent: 'emerald',
+          title: {
+            ko: '저항력',
+            en: 'Virus Resistance (RES)',
+            ru: 'Сопротивление вирусу',
+            es: 'Resistencia al Virus'
+          },
+          points: {
+            ko: ['저항력이 부족하면 몬스터를 잡을 수 없어요.'],
+            en: ['You cannot defeat Era monsters if your Resistance is too low.'],
+            ru: ['Если сопротивления недостаточно, вы не сможете побеждать монстров эпохи.'],
+            es: ['No podrás derrotar a los monstruos de la Era si tu Resistencia es insuficiente.']
+          },
+          subLabel: {
+            ko: '획득 방법',
+            en: 'How to Obtain',
+            ru: 'Способы получения',
+            es: 'Cómo obtenerla'
+          },
+          subItems: {
+            ko: [
+              '영주 조각상에서 자동으로 모아지고 자원처럼 수집 가능',
+              '영주 특기 레벨이 높을수록 자동 생산량도 증가합니다.',
+              '정예 좀비 처치',
+              '패스 구매 추천'
+            ],
+            en: [
+              'Automatically generated at the Lord Statue and collected like resources',
+              'Higher Lord Specialty level increases automatic production rate.',
+              'Defeating Elite Zombies',
+              'Season Pass purchase recommended'
+            ],
+            ru: [
+              'Автоматически накапливается в Статуе Лорда и собирается как ресурсы',
+              'Чем выше уровень специализации лорда, тем выше автопроизводство.',
+              'Убийство элитных зомби',
+              'Рекомендуется покупка пропуска'
+            ],
+            es: [
+              'Se genera automáticamente en la Estatua del Señor y se recoge como recursos',
+              'A mayor nivel de Especialidad del Señor, mayor producción automática.',
+              'Derrotando Zombis de Élite',
+              'Se recomienda comprar el Pase'
+            ]
+          }
+        },
+        {
+          num: 2,
+          accent: 'indigo',
+          title: {
+            ko: '영주 특기',
+            en: "Lord's Specialty",
+            ru: 'Специализация лорда',
+            es: 'Especialidad del Señor'
+          },
+          points: {
+            ko: [
+              '영주 조각상에서 선택 가능합니다.',
+              '두 갈래 중 하나만 선택할 수 있습니다.',
+              '리셋북으로 초기화 가능하지만, 책이 많이 제공되지 않아서 신중하게 선택해주세요.',
+              '부흥의 시대가 끝나면 혹한의 시대 전까지 올릴 방법이 없습니다.'
+            ],
+            en: [
+              'Can be selected at the Lord Statue.',
+              'You can only choose one of the two branches (Handyman or Legion Commander).',
+              'Can be reset with a Reset Book, but books are very limited — choose carefully.',
+              'Once the Era of Revival ends, you cannot level it up again until the Era of Frost.'
+            ],
+            ru: [
+              'Выбирается в Статуе Лорда.',
+              'Можно выбрать только одну из двух веток (Умелец или Командир легиона).',
+              'Сброс возможен с помощью Книги сброса, но их дают очень мало — выбирайте с умом.',
+              'После окончания Эры возрождения повысить уровень будет нельзя до Эры мороза.'
+            ],
+            es: [
+              'Se selecciona en la Estatua del Señor.',
+              'Solo puedes elegir una de las dos ramas (Artesano o Comandante de Legión).',
+              'Se puede reiniciar con un Libro de Reinicio, pero son muy limitados — elige con cuidado.',
+              'Cuando termine la Era del Renacimiento, no podrás subirla hasta la Era de Escarcha.'
+            ]
+          },
+          subLabel: {
+            ko: '획득 방법',
+            en: 'How to Obtain EXP',
+            ru: 'Как получить опыт',
+            es: 'Cómo obtener EXP'
+          },
+          subItems: {
+            ko: ['몬스터 처치, 길드전 보상, 국가 원정 보상, 패스 구매'],
+            en: ['Defeating monsters, Alliance War rewards, Kingdom Expedition rewards, Season Pass'],
+            ru: ['Убийство монстров, награды битвы альянсов, награды экспедиции королевства, пропуск'],
+            es: ['Derrotar monstruos, recompensas de Guerra de Alianzas, Expedición del Reino, Pase']
+          },
+          tip: {
+            ko: '★ 저항력을 최대한 올려 높은 레벨의 정예 좀비를 잡고 특기 레벨을 올리는 게 중요합니다.',
+            en: '★ Raise your Resistance as high as possible to kill higher-level Elite Zombies and level up Specialty faster.',
+            ru: '★ Важно максимально поднять сопротивление, чтобы бить элитных зомби высокого уровня и качать специализацию.',
+            es: '★ Sube tu Resistencia al máximo para derrotar Zombis de Élite de mayor nivel y subir la Especialidad rápido.'
+          }
+        },
+        {
+          num: 3,
+          accent: 'rose',
+          title: {
+            ko: '선술집 영웅 추가',
+            en: 'New Tavern Heroes',
+            ru: 'Новые герои в таверне',
+            es: 'Nuevos Héroes en la Taberna'
+          },
+          badges: {
+            ko: ['레드레이디', '다스칼'],
+            en: ['Red Lady', 'Daskal'],
+            ru: ['Красная Леди (Red Lady)', 'Даскал (Daskal)'],
+            es: ['Red Lady', 'Daskal']
+          }
+        },
+        {
+          num: 4,
+          accent: 'amber',
+          title: {
+            ko: '영웅 각성',
+            en: 'Hero Awakening',
+            ru: 'Пробуждение героев',
+            es: 'Despertar de Héroes'
+          },
+          points: {
+            ko: [
+              '말레나 (1일차), 신시아 (15일차), 애니 (29일차)',
+              '10성 달성 이후 각성 조각 50개 필요'
+            ],
+            en: [
+              'Marlena (Day 1), Cynthia (Day 15), Annie (Day 29)',
+              'Requires 50 Awakening Shards after reaching 10 Stars'
+            ],
+            ru: [
+              'Марлена (1-й день), Синтия (15-й день), Энни (29-й день)',
+              'После достижения 10 звёзд требуется 50 фрагментов пробуждения'
+            ],
+            es: [
+              'Marlena (Día 1), Cynthia (Día 15), Annie (Día 29)',
+              'Requiere 50 Fragmentos de Despertar tras alcanzar 10 Estrellas'
+            ]
+          },
+          subLabel: {
+            ko: '각성 조각 획득처',
+            en: 'Awakening Shards Sources',
+            ru: 'Где получить фрагменты',
+            es: 'Dónde conseguir Fragmentos'
+          },
+          subItems: {
+            ko: [
+              '각성 패스, 일일 특가',
+              '명예상점, 원정상점, 길드전 보상'
+            ],
+            en: [
+              'Awakening Pass, Daily Specials',
+              'Honor Shop, Expedition Shop, Alliance War rewards'
+            ],
+            ru: [
+              'Пропуск пробуждения, ежедневные предложения',
+              'Магазин чести, магазин экспедиции, награды битвы альянсов'
+            ],
+            es: [
+              'Pase de Despertar, Ofertas Diarias',
+              'Tienda de Honor, Tienda de Expedición, recompensas de Guerra de Alianzas'
+            ]
+          }
+        },
+        {
+          num: 5,
+          accent: 'violet',
+          title: {
+            ko: '영웅 전용 무기',
+            en: 'Hero Exclusive Weapons',
+            ru: 'Именное оружие героев',
+            es: 'Armas Exclusivas de Héroes'
+          },
+          points: {
+            ko: ['다스칼 (8일차), 루이스 (22일차), 울프레드 (36일차)'],
+            en: ['Daskal (Day 8), Louis (Day 22), Ulfrid (Day 36)'],
+            ru: ['Даскал (8-й день), Луис (22-й день), Ульфрид (36-й день)'],
+            es: ['Daskal (Día 8), Louis (Día 22), Ulfrid (Día 36)']
+          },
+          subLabel: {
+            ko: '무기 조각 획득처',
+            en: 'Weapon Shards Sources',
+            ru: 'Где получить фрагменты оружия',
+            es: 'Dónde conseguir Fragmentos de Arma'
+          },
+          subItems: {
+            ko: ['명예상점(비추), 서바이벌 배틀, 국가 원정 연승 보상, VIP 상점, 성당 상점, 원정 50층 이상'],
+            en: ['Honor Shop (Not recommended), Survival Battle, Kingdom Expedition Win Streak, VIP Shop, Sanctuary Shop, Expedition Floor 50+'],
+            ru: ['Магазин чести (не рек.), Битва за выживание, серия побед в Экспедиции, VIP-магазин, магазин Святилища, Экспедиция 50+ этаж'],
+            es: ['Tienda de Honor (No recom.), Batalla de Supervivencia, racha de Expedición del Reino, Tienda VIP, Tienda del Santuario, Expedición Piso 50+']
+          }
+        },
+        {
+          num: 6,
+          accent: 'sky',
+          title: {
+            ko: '클레아 UR',
+            en: 'Claire UR Promotion',
+            ru: 'Повышение Клэр до UR',
+            es: 'Ascenso de Claire a UR'
+          },
+          points: {
+            ko: [
+              '2주차부터 UR로 승급 가능',
+              '저항력 레벨 업적으로 주는 클레아 각성 조각을 사용'
+            ],
+            en: [
+              'Can be promoted to UR starting from Week 2',
+              'Uses Claire Awakening Shards earned from Resistance Level achievements'
+            ],
+            ru: [
+              'Доступно повышение до UR начиная со 2-й недели',
+              'Используются фрагменты Клэр из достижений уровня сопротивления'
+            ],
+            es: [
+              'Se puede ascender a UR a partir de la Semana 2',
+              'Usa Fragmentos de Claire obtenidos por logros de nivel de Resistencia'
+            ]
+          }
+        }
+      ]
+    };
+
+    /**
+     * =========================================================================
+     * [영주 특기 추천 스킬트리 데이터 - LORD_SKILL_TREES]
+     * 첨부하신 '솜씨 좋은 장인(부흥)' & '군단 통솔자(부흥)' 시트 그대로 반영
+     * - iconFile: GitHub의 ./icons/ 폴더에 원본 아이콘을 넣으면 1:1 무가공 표시됩니다.
+     *   (예: ./icons/h_40_healing_force.png)
+     * =========================================================================
+     */
+    const LORD_SKILL_UI = {
+      tabHandyman: {
+        ko: '솜씨 좋은 장인 (부흥)',
+        en: 'Handyman (Revival)',
+        ru: 'Умелец (Возрождение)',
+        es: 'Artesano (Renacimiento)'
+      },
+      tabCommander: {
+        ko: '군단 통솔자 (부흥)',
+        en: 'Legion Commander (Revival)',
+        ru: 'Командир легиона (Возрождение)',
+        es: 'Comandante (Renacimiento)'
+      },
+      filterAll: {
+        ko: '★ 추천만 보기',
+        en: '★ Rec. Only',
+        ru: '★ Только рек.',
+        es: '★ Solo recom.'
+      },
+      filterActive: {
+        ko: '★ 추천만 보는 중',
+        en: '★ Showing Rec.',
+        ru: '★ Показаны рек.',
+        es: '★ Viendo recom.'
+      },
+      direction: {
+        ko: '방향: 하단→상단 ▲',
+        en: 'Order: Bottom → Top ▲',
+        ru: 'Порядок: снизу вверх ▲',
+        es: 'Orden: Abajo → Arriba ▲'
+      },
+      topBadge: {
+        ko: '▲ Lv.40 (최고)',
+        en: '▲ Lv.40 (MAX)',
+        ru: '▲ Ур.40 (МАКС)',
+        es: '▲ Nv.40 (MÁX)'
+      },
+      specialtyPrefix: {
+        ko: '전문화',
+        en: 'Specialty',
+        ru: 'Спец.',
+        es: 'Espec.'
+      },
+      active: {
+        ko: '액티브',
+        en: 'Active',
+        ru: 'Активный',
+        es: 'Activo'
+      },
+      passive: {
+        ko: '패시브',
+        en: 'Passive',
+        ru: 'Пассивный',
+        es: 'Pasivo'
+      },
+      maxLv: {
+        ko: '최대',
+        en: 'Max',
+        ru: 'Макс.',
+        es: 'Máx.'
+      },
+      cooldown: {
+        ko: '쿨타임',
+        en: 'CD',
+        ru: 'КД',
+        es: 'Enfr.'
+      },
+      moreInfo: {
+        ko: '더 자세한 설명은 >>',
+        en: 'Full official guide >>',
+        ru: 'Подробный гайд >>',
+        es: 'Guía completa >>'
+      }
+    };
+
+    const LORD_SKILL_TREES = {
+      handyman: {
+        theme: 'navy',
+        title: {
+          ko: '영주 특기 - 솜씨 좋은 장인 (부흥의 시대 · 최대 Lv.40)',
+          en: "Lord's Specialty - Handyman (Era of Revival · Max Lv.40)",
+          ru: 'Специализация лорда — Умелец (Эра возрождения · макс. ур. 40)',
+          es: 'Especialidad del Señor - Artesano (Era del Renacimiento · Máx. Nv.40)'
+        },
+        subNote: {
+          ko: '★추천은 연구 중심으로 했습니다. 초기화 리셋북은 한정된 아이템이니 신중하게 선택합시다!',
+          en: '★ Recommendations focus on Research. Reset Books are limited items, so choose carefully!',
+          ru: '★ Рекомендации ориентированы на исследования. Книги сброса ограничены — выбирайте обдуманно!',
+          es: '★ Las recomendaciones se centran en Investigación. ¡Los Libros de Reinicio son limitados, elige bien!'
+        },
+        leftBanner: {
+          ko: '건설 혹은 연구 중 하나만 선택해서 집중하는 것을 추천!',
+          en: 'Recommended to focus on either Building or Research!',
+          ru: 'Рекомендуется выбрать что-то одно: строительство или исследования!',
+          es: '¡Se recomienda enfocarse en Construcción o en Investigación!'
+        },
+        rightBanner: {
+          ko: '성당 Lv.30과 병사 10T를 달성하지 못한 유저에게 추천!',
+          en: 'Recommended for players who have NOT reached Sanctuary Lv.30 & T10 troops yet!',
+          ru: 'Рекомендуется игрокам без Святилища ур.30 и войск Т10!',
+          es: '¡Recomendado si aún NO tienes Santuario Nv.30 y tropas T10!'
+        },
+        tiers: [
+          {
+            lv: 40,
+            tierLabel: 'MAX',
+            left: {
+              iconFile: 'h_40_healing_force.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_14.png',
+              type: 'active',
+              maxLv: 5,
+              rec: 0,
+              cd: '2d',
+              name: { ko: '치료의 힘', en: 'Healing Force', ru: 'Исцеляющая сила', es: 'Fuerza Curativa' },
+              desc: {
+                ko: '길드원 1명에게 사용하면 자신과 해당 길드원의 병원 수용량이 6% → 50% 증가한다 (240분 지속, 중첩 불가)',
+                en: 'Use on an Alliance Member. Increases your and their Infirmary Capacity by 6% → 50% for 240m (non-stackable).',
+                ru: 'Применение на союзника: вместимость лазарета (ваша и союзника) +6% → 50% на 240 мин (не суммируется).',
+                es: 'Úsalo en un aliado: aumenta la capacidad de Enfermería tuya y del aliado un 6% → 50% por 240m (no acumulable).'
+              },
+              levels: {
+                ko: 'Lv.1: 6% · Lv.2: 14% · Lv.3: 24% · Lv.4: 36% · Lv.5: 50%',
+                en: 'Lv.1: 6% · Lv.2: 14% · Lv.3: 24% · Lv.4: 36% · Lv.5: 50%',
+                ru: 'ур.1: 6% · ур.2: 14% · ур.3: 24% · ур.4: 36% · ур.5: 50%',
+                es: 'Nv.1: 6% · Nv.2: 14% · Nv.3: 24% · Nv.4: 36% · Nv.5: 50%'
+              }
+            },
+            right: {
+              iconFile: 'h_40_bond_shield.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_15.png',
+              type: 'active',
+              maxLv: 3,
+              rec: 0,
+              cd: '2d',
+              name: { ko: '우정의 보호막', en: 'Bond Shield', ru: 'Связующий щит', es: 'Escudo de Vínculo' },
+              desc: {
+                ko: '자신 또는 길드원 1명에게 사용하면 해당 대상에게 1 → 5시간의 보호막을 부여한다 (중첩 불가)',
+                en: 'Use on yourself or an Alliance Member. Grants the target a 1 → 5h shield (non-stackable).',
+                ru: 'Применение на себя или союзника: даёт цели щит на 1 → 5 ч. (не суммируется).',
+                es: 'Úsalo en ti o en un aliado: otorga al objetivo un escudo de 1 → 5 h (no acumulable).'
+              },
+              levels: {
+                ko: 'Lv.1: 1시간 · Lv.2: 3시간 · Lv.3: 5시간',
+                en: 'Lv.1: 1h · Lv.2: 3h · Lv.3: 5h',
+                ru: 'ур.1: 1 ч · ур.2: 3 ч · ур.3: 5 ч',
+                es: 'Nv.1: 1 h · Nv.2: 3 h · Nv.3: 5 h'
+              }
+            }
+          },
+          {
+            lv: 35,
+            tierLabel: 'TIER 8',
+            left: {
+              iconFile: 'h_35_art_of_architecture.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_13.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 0,
+              name: { ko: '건설 예술', en: 'Art of Architecture', ru: 'Искусство архитектуры', es: 'Arte de la Arquitectura' },
+              desc: {
+                ko: '건설에 필요한 자원 1% → 5% 감소',
+                en: 'Building resource cost reduced by 1% → 5%',
+                ru: 'Затраты ресурсов на строительство снижены на 1% → 5%',
+                es: 'Reduce el costo de recursos de construcción en 1% → 5%'
+              },
+              levels: {
+                ko: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                en: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                ru: 'ур.1: 1% · ур.2: 2% · ур.3: 3% · ур.4: 4% · ур.5: 5%',
+                es: 'Nv.1: 1% · Nv.2: 2% · Nv.3: 3% · Nv.4: 4% · Nv.5: 5%'
+              }
+            },
+            right: {
+              iconFile: 'h_35_material_recycle.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_42.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 1,
+              name: { ko: '재활용', en: 'Material Recycle', ru: 'Переработка материалов', es: 'Reciclaje de Materiales' },
+              desc: {
+                ko: '연구에 필요한 자원 1% → 5% 감소',
+                en: 'Research resource cost reduced by 1% → 5%',
+                ru: 'Затраты ресурсов на исследования снижены на 1% → 5%',
+                es: 'Reduce el costo de recursos de investigación en 1% → 5%'
+              },
+              levels: {
+                ko: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                en: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                ru: 'ур.1: 1% · ур.2: 2% · ур.3: 3% · ур.4: 4% · ур.5: 5%',
+                es: 'Nv.1: 1% · Nv.2: 2% · Nv.3: 3% · Nv.4: 4% · Nv.5: 5%'
+              }
+            }
+          },
+          {
+            lv: 30,
+            tierLabel: 'TIER 7',
+            left: {
+              iconFile: 'h_30_help_building.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_11.png',
+              type: 'active',
+              maxLv: 2,
+              rec: 0,
+              cd: '23:30:00',
+              name: { ko: '건설 협조', en: 'Help Building', ru: 'Помощь строительства', es: 'Ayuda de Construcción' },
+              desc: {
+                ko: '길드원 1명에게 사용하면 자신과 해당 길드원의 건설 속도가 10% → 20% 증가한다 (60분 지속, 중첩 불가)',
+                en: 'Use on an Alliance Member. Increases your and their building speed by 10% → 20% for 60m (non-stackable).',
+                ru: 'Применение на союзника: скорость строительства (ваша и союзника) +10% → 20% на 60 мин (не суммируется).',
+                es: 'Úsalo en un aliado: aumenta la velocidad de construcción tuya y del aliado un 10% → 20% por 60m (no acumulable).'
+              },
+              levels: {
+                ko: 'Lv.1: 10% · Lv.2: 20%',
+                en: 'Lv.1: 10% · Lv.2: 20%',
+                ru: 'ур.1: 10% · ур.2: 20%',
+                es: 'Nv.1: 10% · Nv.2: 20%'
+              }
+            },
+            right: {
+              iconFile: 'h_30_help_research.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_12.png',
+              type: 'active',
+              maxLv: 2,
+              rec: 1,
+              cd: '23:30:00',
+              name: { ko: '연구 협조', en: 'Help Research', ru: 'Помощь исследования', es: 'Ayuda de Investigación' },
+              desc: {
+                ko: '길드원 1명에게 사용하면 자신과 해당 길드원의 연구 속도가 10% → 20% 증가한다 (60분 지속, 중첩 불가)',
+                en: 'Use on an Alliance Member. Increases your and their research speed by 10% → 20% for 60m (non-stackable).',
+                ru: 'Применение на союзника: скорость исследований (ваша и союзника) +10% → 20% на 60 мин (не суммируется).',
+                es: 'Úsalo en un aliado: aumenta la velocidad de investigación tuya y del aliado un 10% → 20% por 60m (no acumulable).'
+              },
+              note: {
+                ko: '* 군단 통솔자를 선택한 다른 길드원에게 주로 사용합니다.',
+                en: '* Mainly used on alliance members who chose Legion Commander.',
+                ru: '* В основном применяется на союзников, выбравших Командира легиона.',
+                es: '* Se usa principalmente en aliados que eligieron Comandante de Legión.'
+              },
+              levels: {
+                ko: 'Lv.1: 10% · Lv.2: 20%',
+                en: 'Lv.1: 10% · Lv.2: 20%',
+                ru: 'ур.1: 10% · ур.2: 20%',
+                es: 'Nv.1: 10% · Nv.2: 20%'
+              }
+            }
+          },
+          {
+            lv: 25,
+            tierLabel: 'TIER 6',
+            left: {
+              iconFile: 'h_25_combat_exp.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_09.png',
+              type: 'passive',
+              maxLv: 3,
+              rec: 1,
+              name: { ko: '작전 경험치', en: 'Combat EXP', ru: 'Боевой опыт', es: 'EXP de Combate' },
+              desc: {
+                ko: '시대 몬스터 처치 시, 특기 경험치 획득량이 10% → 30% 상승한다',
+                en: 'Era monster kills grant +10% → 30% Specialty EXP',
+                ru: 'Убийство монстров эпохи даёт +10% → 30% опыта специализации',
+                es: 'Derrotar monstruos de la Era otorga +10% → 30% de EXP de Especialidad'
+              },
+              levels: {
+                ko: 'Lv.1: 10% · Lv.2: 20% · Lv.3: 30%',
+                en: 'Lv.1: 10% · Lv.2: 20% · Lv.3: 30%',
+                ru: 'ур.1: 10% · ур.2: 20% · ур.3: 30%',
+                es: 'Nv.1: 10% · Nv.2: 20% · Nv.3: 30%'
+              }
+            },
+            right: {
+              iconFile: 'h_25_alliance_aid.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_10.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 0,
+              name: { ko: '우정 지원', en: 'Alliance Aid', ru: 'Помощь альянса', es: 'Ayuda de Alianza' },
+              desc: {
+                ko: '길드원 영지에 증원하면 증원 대상 병사의 사망률이 3% → 25% 감소한다',
+                en: "When reinforcing an Alliance member's territory, their troops' casualty rate is reduced by 3% → 25%.",
+                ru: 'При подкреплении территории союзника коэффициент потерь его войск снижается на 3% → 25%.',
+                es: 'Al reforzar el territorio de un aliado, la tasa de bajas de sus tropas se reduce un 3% → 25%.'
+              },
+              levels: {
+                ko: 'Lv.1: 3% · Lv.2: 7% · Lv.3: 12% · Lv.4: 18% · Lv.5: 25%',
+                en: 'Lv.1: 3% · Lv.2: 7% · Lv.3: 12% · Lv.4: 18% · Lv.5: 25%',
+                ru: 'ур.1: 3% · ур.2: 7% · ур.3: 12% · ур.4: 18% · ур.5: 25%',
+                es: 'Nv.1: 3% · Nv.2: 7% · Nv.3: 12% · Nv.4: 18% · Nv.5: 25%'
+              }
+            }
+          },
+          {
+            lv: 20,
+            tierLabel: 'TIER 5',
+            left: {
+              iconFile: 'h_20_swift_stride.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_07.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 0,
+              name: { ko: '신속한 걸음', en: 'Swift Stride', ru: 'Стремительный марш', es: 'Paso Veloz' },
+              desc: {
+                ko: '집결 참여 및 복귀 시, 행군 속도가 10% → 50% 증가한다',
+                en: 'Rally participation and return march speed increased by 10% → 50%',
+                ru: 'Скорость участия в штурме и возвращения увеличена на 10% → 50%',
+                es: 'Aumenta la velocidad de marcha al unirse y volver de un ataque agrupado en 10% → 50%'
+              },
+              levels: {
+                ko: 'Lv.1: 10% · Lv.2: 20% · Lv.3: 30% · Lv.4: 40% · Lv.5: 50%',
+                en: 'Lv.1: 10% · Lv.2: 20% · Lv.3: 30% · Lv.4: 40% · Lv.5: 50%',
+                ru: 'ур.1: 10% · ур.2: 20% · ур.3: 30% · ур.4: 40% · ур.5: 50%',
+                es: 'Nv.1: 10% · Nv.2: 20% · Nv.3: 30% · Nv.4: 40% · Nv.5: 50%'
+              }
+            },
+            right: {
+              iconFile: 'h_20_siege_war_flag.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_08.png',
+              type: 'active',
+              maxLv: 1,
+              rec: 0,
+              cd: '2d',
+              name: { ko: '공성 전투 깃발', en: 'Siege War Flag', ru: 'Осадное боевое знамя', es: 'Bandera de Asedio' },
+              desc: {
+                ko: '빈 땅에 [전투 깃발]을 설치하면 깃발 범위 내에 있는 아군의 파괴 수치가 100 상승한다 (30분 지속, 파괴 수치 상승량 중첩 가능)',
+                en: 'Deploys a [War Flag] on empty terrain. Allies within range gain +100 Durability Damage for 30m (stacks).',
+                ru: 'Устанавливает [Боевое знамя] на пустой местности. Союзники в радиусе: урон по прочности +100 на 30 мин (суммируется).',
+                es: 'Coloca una [Bandera de Guerra] en terreno vacío. Aliados en rango: +100 daño de durabilidad por 30m (acumulable).'
+              },
+              levels: {
+                ko: '단일 레벨 (효과: +100)',
+                en: 'Single Level (Effect: +100)',
+                ru: 'Единственный уровень (Эффект: +100)',
+                es: 'Nivel único (Efecto: +100)'
+              }
+            }
+          },
+          {
+            lv: 15,
+            tierLabel: 'TIER 4',
+            left: {
+              iconFile: 'h_15_instant_build.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_40.png',
+              type: 'active',
+              maxLv: 5,
+              rec: 0,
+              cd: '1d',
+              name: { ko: '즉시 건설', en: 'Instant Build', ru: 'Мгновенное строительство', es: 'Construcción Instantánea' },
+              desc: {
+                ko: '모든 건설 대기열 시간 90 → 600분 즉시 단축',
+                en: 'Instantly reduce all build queue time by 90 → 600m',
+                ru: 'Мгновенно сокращает общее время строительства в очереди на 90 → 600 мин',
+                es: 'Reduce instantáneamente todas las colas de construcción en 90 → 600 min'
+              },
+              levels: {
+                ko: 'Lv.1: 90분 · Lv.2: 195분 · Lv.3: 315분 · Lv.4: 450분 · Lv.5: 600분',
+                en: 'Lv.1: 90m · Lv.2: 195m · Lv.3: 315m · Lv.4: 450m · Lv.5: 600m',
+                ru: 'ур.1: 90м · ур.2: 195м · ур.3: 315м · ур.4: 450м · ур.5: 600м',
+                es: 'Nv.1: 90m · Nv.2: 195m · Nv.3: 315m · Nv.4: 450m · Nv.5: 600m'
+              }
+            },
+            right: {
+              iconFile: 'h_15_instant_research.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_41.png',
+              type: 'active',
+              maxLv: 5,
+              rec: 1,
+              cd: '1d',
+              name: { ko: '즉시 연구', en: 'Instant Research', ru: 'Мгновенное исследование', es: 'Investigación Instantánea' },
+              desc: {
+                ko: '모든 연구 대기열 시간 180 → 1200분 즉시 단축',
+                en: 'Instantly reduce all research queue time by 180 → 1200m',
+                ru: 'Мгновенно сокращает общее время исследований в очереди на 180 → 1200 мин',
+                es: 'Reduce instantáneamente todas las colas de investigación en 180 → 1200 min'
+              },
+              levels: {
+                ko: 'Lv.1: 180분 · Lv.2: 390분 · Lv.3: 630분 · Lv.4: 900분 · Lv.5: 1200분',
+                en: 'Lv.1: 180m · Lv.2: 390m · Lv.3: 630m · Lv.4: 900m · Lv.5: 1200m',
+                ru: 'ур.1: 180м · ур.2: 390м · ур.3: 630м · ур.4: 900м · ур.5: 1200м',
+                es: 'Nv.1: 180m · Nv.2: 390m · Nv.3: 630m · Nv.4: 900m · Nv.5: 1200m'
+              }
+            }
+          },
+          {
+            lv: 10,
+            tierLabel: 'TIER 3',
+            left: {
+              iconFile: 'h_10_free_build.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_05.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 0,
+              name: { ko: '무료 건설', en: 'Free Build', ru: 'Бесплатное строительство', es: 'Construcción Gratuita' },
+              desc: {
+                ko: '건설 무료 시간 40 → 240분 증가',
+                en: 'Free Building Time +40 → 240m',
+                ru: 'Бесплатное строительство +40 → 240 мин',
+                es: 'Tiempo de construcción gratuita +40 → 240 min'
+              },
+              levels: {
+                ko: 'Lv.1: 40분 · Lv.2: 82분 · Lv.3: 130분 · Lv.4: 180분 · Lv.5: 240분',
+                en: 'Lv.1: 40m · Lv.2: 82m · Lv.3: 130m · Lv.4: 180m · Lv.5: 240m',
+                ru: 'ур.1: 40м · ур.2: 82м · ур.3: 130м · ур.4: 180м · ур.5: 240м',
+                es: 'Nv.1: 40m · Nv.2: 82m · Nv.3: 130m · Nv.4: 180m · Nv.5: 240m'
+              }
+            },
+            right: {
+              iconFile: 'h_10_free_research.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_06.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 1,
+              name: { ko: '무료 연구', en: 'Free Research', ru: 'Бесплатное исследование', es: 'Investigación Gratuita' },
+              desc: {
+                ko: '연구 무료 시간 40 → 240분 증가',
+                en: 'Free Research Time +40 → 240m',
+                ru: 'Бесплатные исследования +40 → 240 мин',
+                es: 'Tiempo de investigación gratuita +40 → 240 min'
+              },
+              levels: {
+                ko: 'Lv.1: 40분 · Lv.2: 82분 · Lv.3: 130분 · Lv.4: 180분 · Lv.5: 240분',
+                en: 'Lv.1: 40m · Lv.2: 82m · Lv.3: 130m · Lv.4: 180m · Lv.5: 240m',
+                ru: 'ур.1: 40м · ур.2: 82м · ур.3: 130м · ур.4: 180м · ур.5: 240м',
+                es: 'Nv.1: 40m · Nv.2: 82m · Nv.3: 130m · Nv.4: 180m · Nv.5: 240m'
+              }
+            }
+          },
+          {
+            lv: 5,
+            tierLabel: 'TIER 2',
+            left: {
+              iconFile: 'h_05_vitality_vigor.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_03.png',
+              type: 'passive',
+              maxLv: 1,
+              rec: 1,
+              name: { ko: '활력 충만', en: 'Vitality & Vigor', ru: 'Жизненная сила и энергия', es: 'Vitalidad y Vigor' },
+              desc: {
+                ko: '일일 무료 체력 획득량 50% 증가',
+                en: 'Daily free Stamina increased by 50%',
+                ru: 'Ежедневная бесплатная энергия +50%',
+                es: 'Aumenta la Energía gratuita diaria en un 50%'
+              },
+              levels: {
+                ko: '단일 레벨 (효과: 50%)',
+                en: 'Single Level (Effect: 50%)',
+                ru: 'Единственный уровень (Эффект: 50%)',
+                es: 'Nivel único (Efecto: 50%)'
+              }
+            },
+            right: {
+              iconFile: 'h_05_siege_frenzy.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_04.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 0,
+              name: { ko: '공성의 광란', en: 'Siege Frenzy', ru: 'Осадное безумие', es: 'Frenesí de Asedio' },
+              desc: {
+                ko: '병사 파괴 수치가 80 → 500 상승하고, 폐허 철거 기능이 해제된다',
+                en: 'Soldier Durability Damage +80 → 500; unlocks Ruin Demolition function',
+                ru: 'Урон по прочности солдат +80 → 500; открывает функцию Сноса руин',
+                es: 'Daño de durabilidad de soldados +80 → 500; desbloquea Demolición de Ruinas'
+              },
+              levels: {
+                ko: 'Lv.1: 80 · Lv.2: 165 · Lv.3: 260 · Lv.4: 370 · Lv.5: 500',
+                en: 'Lv.1: 80 · Lv.2: 165 · Lv.3: 260 · Lv.4: 370 · Lv.5: 500',
+                ru: 'ур.1: 80 · ур.2: 165 · ур.3: 260 · ур.4: 370 · ур.5: 500',
+                es: 'Nv.1: 80 · Nv.2: 165 · Nv.3: 260 · Nv.4: 370 · Nv.5: 500'
+              }
+            }
+          },
+          {
+            lv: 1,
+            tierLabel: 'START',
+            left: {
+              iconFile: 'h_01_instant_produce.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_01.png',
+              type: 'active',
+              maxLv: 5,
+              rec: 1,
+              cd: '23:30:00',
+              name: { ko: '즉시 생산', en: 'Instant Produce', ru: 'Мгновенное производство', es: 'Producción Instantánea' },
+              desc: {
+                ko: '사용 즉시 영지에서 3 → 24시간 동안 생산되는 식량/목재/약재 수익을 획득한다',
+                en: 'Upon use, instantly gain 3 → 24h of Grain/Timber/Herb production from your territory.',
+                ru: 'Мгновенно даёт продукцию Зерна/Древесины/Травы с вашей территории за 3 → 24 ч.',
+                es: 'Al usarla, obtienes al instante 3 → 24 h de producción de Grano/Madera/Hierbas de tu territorio.'
+              },
+              note: {
+                ko: '궁중대신과 함께 적용',
+                en: 'Stack with Minister of Interior / Production buff',
+                ru: 'Применять вместе с баффом советника (министра)',
+                es: 'Combinar con el bono de Ministro del Interior'
+              },
+              levels: {
+                ko: 'Lv.1: 3시간 · Lv.2: 6시간 · Lv.3: 10시간 · Lv.4: 16시간 · Lv.5: 24시간',
+                en: 'Lv.1: 3h · Lv.2: 6h · Lv.3: 10h · Lv.4: 16h · Lv.5: 24h',
+                ru: 'ур.1: 3ч · ур.2: 6ч · ур.3: 10ч · ур.4: 16ч · ур.5: 24ч',
+                es: 'Nv.1: 3h · Nv.2: 6h · Nv.3: 10h · Nv.4: 16h · Nv.5: 24h'
+              }
+            },
+            right: {
+              iconFile: 'h_01_outstanding_contribution.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_02.png',
+              type: 'passive',
+              maxLv: 1,
+              rec: 1,
+              name: { ko: '탁월한 공헌', en: 'Outstanding Contribution', ru: 'Выдающийся вклад', es: 'Contribución Sobresaliente' },
+              desc: {
+                ko: '기술 기부 및 길드원 도움 시 기여도 100% 증가',
+                en: 'Contribution from donating Tech and assisting Alliance Members increased by 100%',
+                ru: 'Вклад в технологии и помощь участникам альянса увеличивается на 100%',
+                es: 'La contribución por donar tecnología y ayudar a aliados aumenta en un 100%'
+              },
+              levels: {
+                ko: '단일 레벨 (효과: 100%)',
+                en: 'Single Level (Effect: 100%)',
+                ru: 'Единственный уровень (Эффект: 100%)',
+                es: 'Nivel único (Efecto: 100%)'
+              }
+            }
+          }
+        ]
+      },
+
+      commander: {
+        theme: 'crimson',
+        title: {
+          ko: '영주 특기 - 군단 통솔자 (부흥의 시대 · 최대 Lv.40)',
+          en: "Lord's Specialty - Legion Commander (Era of Revival · Max Lv.40)",
+          ru: 'Специализация лорда — Командир легиона (Эра возрождения · макс. ур. 40)',
+          es: 'Especialidad del Señor - Comandante de Legión (Era del Renacimiento · Máx. Nv.40)'
+        },
+        subNote: {
+          ko: '★추천은 예시이니 취향에 따라 투자해주세요. 초기화 리셋북은 한정된 아이템이니 신중하게 선택합시다!',
+          en: '★ Recommendations are examples — adjust to your playstyle. Reset Books are limited, so choose carefully!',
+          ru: '★ Рекомендации — это пример, распределяйте по своему стилю игры. Книги сброса ограничены!',
+          es: '★ Las recomendaciones son de ejemplo — ajústalas a tu estilo. ¡Los Libros de Reinicio son limitados!'
+        },
+        leftBanner: {
+          ko: 'PvP가 중요한 부흥의 시대에 도움이 되는 스킬',
+          en: 'Combat skills built for PvP in the Era of Revival',
+          ru: 'Боевые навыки для PvP в Эре возрождения',
+          es: 'Habilidades clave para PvP en la Era del Renacimiento'
+        },
+        rightBanner: {
+          ko: '이미 병사 10T를 뽑은 유저에게 추천!',
+          en: 'Recommended for players who already unlocked T10 troops!',
+          ru: 'Рекомендуется игрокам, уже открывшим войска Т10!',
+          es: '¡Recomendado para jugadores que ya desbloquearon tropas T10!'
+        },
+        tiers: [
+          {
+            lv: 40,
+            tierLabel: 'MAX',
+            left: {
+              iconFile: 'c_40_weakened.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_36.png',
+              type: 'passive',
+              maxLv: 1,
+              rec: 0,
+              name: { ko: '쇠약', en: 'Weakened', ru: 'Ослабление', es: 'Debilitado' },
+              desc: {
+                ko: '적과 교전 시, 상대 중상 병사를 일정 비율로 [쇠약] 상태로 만든다. 병사 레벨이 Lv.1 감소하며(Lv.1 병사는 하락 안 함), 매일 최대 1000명의 병사를 쇠약 상태로 만들 수 있다',
+                en: 'In combat, heavily wounded enemy soldiers are [Weakened] at a certain ratio: soldier level reduced by 1 (Lv.1 unchanged). Up to 1,000 soldiers daily.',
+                ru: 'В бою тяжелораненые враги получают [Ослабление]: уровень солдат снижается на 1 (кроме ур.1). До 1000 солдат в день.',
+                es: 'En combate, soldados enemigos gravemente heridos quedan [Debilitados]: pierden 1 nivel (Nv.1 sin cambios). Hasta 1,000 soldados al día.'
+              },
+              levels: {
+                ko: '단일 레벨 (효과: 최대 1,000명/일)',
+                en: 'Single Level (Max 1,000/day)',
+                ru: 'Единственный уровень (До 1000/день)',
+                es: 'Nivel único (Máx. 1,000/día)'
+              }
+            },
+            right: {
+              iconFile: 'c_40_charging_war_flag.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_37.png',
+              type: 'active',
+              maxLv: 1,
+              rec: 1,
+              cd: '1d',
+              name: { ko: '돌격 전투 깃발', en: 'Charging War Flag', ru: 'Штурмовое боевое знамя', es: 'Bandera de Carga' },
+              desc: {
+                ko: '빈 땅에 [전투 깃발]을 설치하면 범위 내 아군의 공격력이 2% 증가한다 (30분 지속, 최대 5회 중첩 가능)',
+                en: 'Place [War Flag] on vacant terrain. Allies within range gain +2% ATK for 30m (stacks up to 5x).',
+                ru: 'Устанавливает [Боевое знамя] на пустой местности. Союзники в радиусе получают +2% атаки на 30 мин (до 5 раз).',
+                es: 'Coloca una [Bandera de Guerra] en terreno vacío. Aliados en rango obtienen +2% ATQ por 30m (acumulable hasta 5 veces).'
+              },
+              note: {
+                ko: '- 성당 주변에 꽂기(O) 몬스터 근처에(X) / * 5명씩 조를 짜서 이틀에 한 번 시간을 정한 후 동시에 사용, 대왕 좀비 때리기',
+                en: '- Place near Sanctuary (O), NOT near monsters (X) / * Form groups of 5 every 2 days at a set time, activate together & hit the Boss Zombie.',
+                ru: '- Ставить у Святилища (O), НЕ у монстров (X) / * Группами по 5 чел. раз в 2 дня активируйте одновременно на Босса-зомби.',
+                es: '- Colocar junto al Santuario (O), NO cerca del monstruo (X) / * Grupos de 5 cada 2 días a la misma hora para golpear al Zombi Jefe.'
+              },
+              levels: {
+                ko: '단일 레벨 (효과: 공격력 +2%)',
+                en: 'Single Level (Effect: ATK +2%)',
+                ru: 'Единственный уровень (Атака +2%)',
+                es: 'Nivel único (Efecto: ATQ +2%)'
+              }
+            }
+          },
+          {
+            lv: 35,
+            tierLabel: 'TIER 8',
+            left: {
+              iconFile: 'c_35_full_power_buff.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_34.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 0,
+              name: { ko: '총력 버프', en: 'Full Power Buff', ru: 'Полное усиление', es: 'Mejora de Poder Total' },
+              desc: {
+                ko: '길드원 영지에 증원하면 공격 측 병사의 사망률이 1% → 5% 증가한다',
+                en: "When reinforcing an Alliance Member's territory, attacking soldiers' casualty rate increases by 1% → 5%",
+                ru: 'При подкреплении территории союзника потери атакующих войск увеличиваются на 1% → 5%',
+                es: 'Al reforzar el territorio de un aliado, la tasa de bajas de los atacantes aumenta en 1% → 5%'
+              },
+              levels: {
+                ko: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                en: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                ru: 'ур.1: 1% · ур.2: 2% · ур.3: 3% · ур.4: 4% · ур.5: 5%',
+                es: 'Nv.1: 1% · Nv.2: 2% · Nv.3: 3% · Nv.4: 4% · Nv.5: 5%'
+              }
+            },
+            right: {
+              iconFile: 'c_35_reinforcement_enhance.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_35.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 0,
+              name: { ko: '증원 강화', en: 'Reinforcement Enhance', ru: 'Усиление подкрепления', es: 'Mejora de Refuerzos' },
+              desc: {
+                ko: '길드원 영지에 지원하면 모든 방어 부대 영웅의 공격력, 방어력, 체력이 1% → 5% 상승한다 (중첩 불가)',
+                en: "When reinforcing an Alliance Member's territory, all defending Heroes' ATK, DEF, and HP increase by 1% → 5% (non-stackable)",
+                ru: 'При подкреплении территории союзника Атака, Защита и Здоровье всех героев обороны +1% → 5% (не суммируется)',
+                es: 'Al reforzar a un aliado, el ATQ, DEF y PS de todos los héroes defensores aumentan en 1% → 5% (no acumulable)'
+              },
+              levels: {
+                ko: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                en: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                ru: 'ур.1: 1% · ур.2: 2% · ур.3: 3% · ур.4: 4% · ур.5: 5%',
+                es: 'Nv.1: 1% · Nv.2: 2% · Nv.3: 3% · Nv.4: 4% · Nv.5: 5%'
+              }
+            }
+          },
+          {
+            lv: 30,
+            tierLabel: 'TIER 7',
+            left: {
+              iconFile: 'c_30_team_raid.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_32.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 0,
+              name: { ko: '팀 습격', en: 'Team Raid', ru: 'Командный штурм', es: 'Asalto en Equipo' },
+              desc: {
+                ko: '집결 참여 또는 집결 발동 시, 피해량이 1% → 5% 증가한다 (중첩 불가)',
+                en: 'Damage +1% → 5% when participating in or initiating a rally (non-stackable)',
+                ru: 'Урон +1% → 5% при участии или запуске штурма (не суммируется)',
+                es: 'Daño +1% → 5% al participar o iniciar un ataque agrupado (no acumulable)'
+              },
+              levels: {
+                ko: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                en: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                ru: 'ур.1: 1% · ур.2: 2% · ур.3: 3% · ур.4: 4% · ур.5: 5%',
+                es: 'Nv.1: 1% · Nv.2: 2% · Nv.3: 3% · Nv.4: 4% · Nv.5: 5%'
+              }
+            },
+            right: {
+              iconFile: 'c_30_concealed_identity.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_33.png',
+              type: 'active',
+              maxLv: 1,
+              rec: 0,
+              cd: '1d',
+              name: { ko: '신분 위장', en: 'Concealed Identity', ru: 'Скрытая личность', es: 'Identidad Oculta' },
+              desc: {
+                ko: '위장 상태 진입: 개인 정보가 숨겨지고, 적 전투 보고서에 뜨지 않는다 (30분 지속)',
+                en: "Enter Disguise Mode: hide personal info and won't appear in enemy battle reports (30m)",
+                ru: 'Режим маскировки: скрывает личные данные и не отображается в боевых отчётах врага (30 мин)',
+                es: 'Entra en Modo Disfraz: oculta tu información y no apareces en reportes enemigos (30 min)'
+              },
+              levels: {
+                ko: '단일 레벨 (효과: 30분 지속)',
+                en: 'Single Level (Effect: 30m)',
+                ru: 'Единственный уровень (30 мин)',
+                es: 'Nivel único (Duración: 30m)'
+              }
+            }
+          },
+          {
+            lv: 25,
+            tierLabel: 'TIER 6',
+            left: {
+              iconFile: 'c_25_boost_morale.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_30.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 3,
+              name: { ko: '사기 진작', en: 'Boost Morale', ru: 'Поднять боевой дух', es: 'Elevar la Moral' },
+              desc: {
+                ko: '사기 1% → 10% 상승',
+                en: 'Morale +1% → 10%',
+                ru: 'Боевой дух +1% → 10%',
+                es: 'Moral +1% → 10%'
+              },
+              levels: {
+                ko: 'Lv.1: 1% · Lv.2: 2.5% · Lv.3: 5% · Lv.4: 7.5% · Lv.5: 10%',
+                en: 'Lv.1: 1% · Lv.2: 2.5% · Lv.3: 5% · Lv.4: 7.5% · Lv.5: 10%',
+                ru: 'ур.1: 1% · ур.2: 2.5% · ур.3: 5% · ур.4: 7.5% · ур.5: 10%',
+                es: 'Nv.1: 1% · Nv.2: 2.5% · Nv.3: 5% · Nv.4: 7.5% · Nv.5: 10%'
+              }
+            },
+            right: {
+              iconFile: 'c_25_reinforcement_speedup.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_31.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 0,
+              name: { ko: '증원 가속', en: 'Reinforcement Speedup', ru: 'Ускорение подкрепления', es: 'Aceleración de Refuerzos' },
+              desc: {
+                ko: '길드원 영지에 증원하면 행군 속도가 6% → 50% 증가한다',
+                en: 'March Speed +6% → 50% when reinforcing Alliance Member territories',
+                ru: 'Скорость похода +6% → 50% при подкреплении территорий участников альянса',
+                es: 'Velocidad de marcha +6% → 50% al reforzar territorios de aliados'
+              },
+              levels: {
+                ko: 'Lv.1: 6% · Lv.2: 14% · Lv.3: 24% · Lv.4: 36% · Lv.5: 50%',
+                en: 'Lv.1: 6% · Lv.2: 14% · Lv.3: 24% · Lv.4: 36% · Lv.5: 50%',
+                ru: 'ур.1: 6% · ур.2: 14% · ур.3: 24% · ур.4: 36% · ур.5: 50%',
+                es: 'Nv.1: 6% · Nv.2: 14% · Nv.3: 24% · Nv.4: 36% · Nv.5: 50%'
+              }
+            }
+          },
+          {
+            lv: 20,
+            tierLabel: 'TIER 5',
+            left: {
+              iconFile: 'c_20_wasteland_march.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_28.png',
+              type: 'passive',
+              maxLv: 2,
+              rec: 1,
+              name: { ko: '황무지 행군', en: 'Wasteland March', ru: 'Пустынный марш', es: 'Marcha del Yermo' },
+              desc: {
+                ko: '왕성전 기간 동안 저주의 땅 행군 속도가 20% → 50% 증가한다',
+                en: 'March Speed in Cursed Land +20% → 50% during Royal City Scramble',
+                ru: 'Скорость похода в Проклятой земле +20% → 50% во время Королевского переполоха',
+                es: 'Velocidad de marcha en Tierra Maldita +20% → 50% durante la Batalla de la Ciudad Real'
+              },
+              levels: {
+                ko: 'Lv.1: 20% · Lv.2: 50%',
+                en: 'Lv.1: 20% · Lv.2: 50%',
+                ru: 'ур.1: 20% · ур.2: 50%',
+                es: 'Nv.1: 20% · Nv.2: 50%'
+              }
+            },
+            right: {
+              iconFile: 'c_20_war_supply.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_29.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 1,
+              name: { ko: '전쟁 보급', en: 'War Supply', ru: 'Военное снабжение', es: 'Suministro de Guerra' },
+              desc: {
+                ko: '일일 자원 약탈 상한이 6% → 50% 증가한다',
+                en: 'Daily Plunder Resource Cap +6% → 50%',
+                ru: 'Ежедневный лимит грабежа ресурсов +6% → 50%',
+                es: 'Límite diario de saqueo de recursos +6% → 50%'
+              },
+              levels: {
+                ko: 'Lv.1: 6% · Lv.2: 14% · Lv.3: 24% · Lv.4: 36% · Lv.5: 50%',
+                en: 'Lv.1: 6% · Lv.2: 14% · Lv.3: 24% · Lv.4: 36% · Lv.5: 50%',
+                ru: 'ур.1: 6% · ур.2: 14% · ур.3: 24% · ур.4: 36% · ур.5: 50%',
+                es: 'Nv.1: 6% · Nv.2: 14% · Nv.3: 24% · Nv.4: 36% · Nv.5: 50%'
+              }
+            }
+          },
+          {
+            lv: 15,
+            tierLabel: 'TIER 4',
+            left: {
+              iconFile: 'c_15_concentrated_fire.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_26.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 0,
+              name: { ko: '화력 집중', en: 'Concentrated Fire', ru: 'Сосредоточенный огонь', es: 'Fuego Concentrado' },
+              desc: {
+                ko: '불에 타고 있는 목표를 공격하면 적군 병사의 사망률이 1% → 5% 증가한다',
+                en: "Enemies' Casualty Rate +1% → 5% when attacking burning targets",
+                ru: 'Коэффициент потерь врага +1% → 5% при атаке горящих целей',
+                es: 'Tasa de bajas enemigas +1% → 5% al atacar objetivos en llamas'
+              },
+              levels: {
+                ko: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                en: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                ru: 'ур.1: 1% · ур.2: 2% · ур.3: 3% · ур.4: 4% · ур.5: 5%',
+                es: 'Nv.1: 1% · Nv.2: 2% · Nv.3: 3% · Nv.4: 4% · Nv.5: 5%'
+              }
+            },
+            right: {
+              iconFile: 'c_15_intensive_training.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_27.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 0,
+              name: { ko: '집중 특훈', en: 'Intensive Training', ru: 'Интенсивная тренировка', es: 'Entrenamiento Intensivo' },
+              desc: {
+                ko: '병사 훈련 속도가 3% → 25% 증가한다',
+                en: 'Soldier Training Speed +3% → 25%',
+                ru: 'Скорость обучения солдат +3% → 25%',
+                es: 'Velocidad de entrenamiento de soldados +3% → 25%'
+              },
+              levels: {
+                ko: 'Lv.1: 3% · Lv.2: 7% · Lv.3: 12% · Lv.4: 18% · Lv.5: 25%',
+                en: 'Lv.1: 3% · Lv.2: 7% · Lv.3: 12% · Lv.4: 18% · Lv.5: 25%',
+                ru: 'ур.1: 3% · ур.2: 7% · ур.3: 12% · ур.4: 18% · ур.5: 25%',
+                es: 'Nv.1: 3% · Nv.2: 7% · Nv.3: 12% · Nv.4: 18% · Nv.5: 25%'
+              }
+            }
+          },
+          {
+            lv: 10,
+            tierLabel: 'TIER 3',
+            left: {
+              iconFile: 'c_10_frenzy.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_24.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 1,
+              name: { ko: '광란', en: 'Frenzy', ru: 'Неистовство', es: 'Frenesí' },
+              desc: {
+                ko: '광란 상태에서 피해량이 1% → 5% 증가한다',
+                en: 'Damage +1% → 5% in Frenzy State',
+                ru: 'Урон +1% → 5% в состоянии неистовства',
+                es: 'Daño +1% → 5% en estado de Frenesí'
+              },
+              levels: {
+                ko: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                en: 'Lv.1: 1% · Lv.2: 2% · Lv.3: 3% · Lv.4: 4% · Lv.5: 5%',
+                ru: 'ур.1: 1% · ур.2: 2% · ур.3: 3% · ур.4: 4% · ур.5: 5%',
+                es: 'Nv.1: 1% · Nv.2: 2% · Nv.3: 3% · Nv.4: 4% · Nv.5: 5%'
+              }
+            },
+            right: {
+              iconFile: 'c_10_emergency_treatment.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_25.png',
+              type: 'active',
+              maxLv: 5,
+              rec: 0,
+              cd: '2d',
+              name: { ko: '긴급 치료', en: 'Emergency Treatment', ru: 'Экстренное лечение', es: 'Tratamiento de Emergencia' },
+              desc: {
+                ko: '병원 내 부상병 최대 750 → 5000명을 즉시 치료한다',
+                en: 'Instantly heal up to 750 → 5,000 wounded soldiers in the Infirmary',
+                ru: 'Мгновенно исцеляет до 750 → 5000 раненых солдат в лазарете',
+                es: 'Cura instantáneamente hasta 750 → 5,000 soldados heridos en la Enfermería'
+              },
+              levels: {
+                ko: 'Lv.1: 750명 · Lv.2: 1,640명 · Lv.3: 2,600명 · Lv.4: 3,750명 · Lv.5: 5,000명',
+                en: 'Lv.1: 750 · Lv.2: 1,640 · Lv.3: 2,600 · Lv.4: 3,750 · Lv.5: 5,000',
+                ru: 'ур.1: 750 · ур.2: 1640 · ур.3: 2600 · ур.4: 3750 · ур.5: 5000',
+                es: 'Nv.1: 750 · Nv.2: 1,640 · Nv.3: 2,600 · Nv.4: 3,750 · Nv.5: 5,000'
+              }
+            }
+          },
+          {
+            lv: 5,
+            tierLabel: 'TIER 2',
+            left: {
+              iconFile: 'c_05_barracks_expansion.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_22.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 0,
+              name: { ko: '병영 확장', en: 'Barracks Expansion', ru: 'Расширение казарм', es: 'Expansión de Cuarteles' },
+              desc: {
+                ko: '병영 수용량 2% → 10% 증가',
+                en: 'Barracks Capacity +2% → 10%',
+                ru: 'Вместимость казарм +2% → 10%',
+                es: 'Capacidad de Cuarteles +2% → 10%'
+              },
+              levels: {
+                ko: 'Lv.1: 2% · Lv.2: 4% · Lv.3: 6% · Lv.4: 8% · Lv.5: 10%',
+                en: 'Lv.1: 2% · Lv.2: 4% · Lv.3: 6% · Lv.4: 8% · Lv.5: 10%',
+                ru: 'ур.1: 2% · ур.2: 4% · ур.3: 6% · ур.4: 8% · ур.5: 10%',
+                es: 'Nv.1: 2% · Nv.2: 4% · Nv.3: 6% · Nv.4: 8% · Nv.5: 10%'
+              }
+            },
+            right: {
+              iconFile: 'c_05_infirmary_expansion.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_23.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 0,
+              name: { ko: '병원 확장', en: 'Infirmary Expansion', ru: 'Расширение лазарета', es: 'Expansión de Enfermería' },
+              desc: {
+                ko: '병원 수용량 2% → 10% 증가',
+                en: 'Infirmary Capacity +2% → 10%',
+                ru: 'Вместимость лазарета +2% → 10%',
+                es: 'Capacidad de Enfermería +2% → 10%'
+              },
+              levels: {
+                ko: 'Lv.1: 2% · Lv.2: 4% · Lv.3: 6% · Lv.4: 8% · Lv.5: 10%',
+                en: 'Lv.1: 2% · Lv.2: 4% · Lv.3: 6% · Lv.4: 8% · Lv.5: 10%',
+                ru: 'ур.1: 2% · ур.2: 4% · ур.3: 6% · ур.4: 8% · ур.5: 10%',
+                es: 'Nv.1: 2% · Nv.2: 4% · Nv.3: 6% · Nv.4: 8% · Nv.5: 10%'
+              }
+            }
+          },
+          {
+            lv: 1,
+            tierLabel: 'START',
+            left: {
+              iconFile: 'c_01_return_now.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_20.png',
+              type: 'passive',
+              maxLv: 5,
+              rec: 1,
+              name: { ko: '즉시 복귀', en: 'Return Now', ru: 'Вернуться сейчас', es: 'Regreso Instantáneo' },
+              desc: {
+                ko: '도시 이전 시, 영지 밖에 있는 부대는 즉시 귀환한다 (매일 최초 1 → 5회 한정)',
+                en: 'During relocation, troops outside the territory return immediately (limited to first 1 → 5x daily).',
+                ru: 'При перемещении войска вне территории сразу возвращаются (до 1 → 5 раз в день).',
+                es: 'Al reubicar tu ciudad, las tropas fuera regresan al instante (límite de 1 → 5 veces al día).'
+              },
+              levels: {
+                ko: 'Lv.1: 1회 · Lv.2: 2회 · Lv.3: 3회 · Lv.4: 4회 · Lv.5: 5회',
+                en: 'Lv.1: 1x · Lv.2: 2x · Lv.3: 3x · Lv.4: 4x · Lv.5: 5x',
+                ru: 'ур.1: 1 · ур.2: 2 · ур.3: 3 · ур.4: 4 · ур.5: 5',
+                es: 'Nv.1: 1 · Nv.2: 2 · Nv.3: 3 · Nv.4: 4 · Nv.5: 5'
+              }
+            },
+            right: {
+              iconFile: 'c_01_train_now.png',
+              iconUrl: 'https://lastasylum.gg/img/icon_lzzc_21.png',
+              type: 'active',
+              maxLv: 5,
+              rec: 0,
+              cd: '23:30:00',
+              name: { ko: '즉시 훈련', en: 'Train Now', ru: 'Обучить сейчас', es: 'Entrenamiento Instantáneo' },
+              desc: {
+                ko: '사용 즉시 최고 레벨 병사 40 → 250명을 획득한다 (병영 수용량 한도 초과 불가)',
+                en: 'Instantly gain 40 → 250 max-level soldiers (cannot exceed Barracks Cap).',
+                ru: 'Мгновенно получите 40 → 250 солдат максимального уровня (не превышая лимит казарм).',
+                es: 'Obtén al instante 40 → 250 soldados de nivel máximo (sin superar el límite de Cuarteles).'
+              },
+              levels: {
+                ko: 'Lv.1: 40명 · Lv.2: 82명 · Lv.3: 135명 · Lv.4: 190명 · Lv.5: 250명',
+                en: 'Lv.1: 40 · Lv.2: 82 · Lv.3: 135 · Lv.4: 190 · Lv.5: 250',
+                ru: 'ур.1: 40 · ур.2: 82 · ур.3: 135 · ур.4: 190 · ур.5: 250',
+                es: 'Nv.1: 40 · Nv.2: 82 · Nv.3: 135 · Nv.4: 190 · Nv.5: 250'
+              }
+            }
+          }
+        ]
       }
     };
 
@@ -436,6 +1765,7 @@
       book: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`,
       mapPin: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
       flask: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.172a2 2 0 01-.586 1.414l-4.242 4.242A3 3 0 007.293 19h9.414a3 3 0 002.121-5.172l-4.242-4.242A2 2 0 0114 8.172V3"/><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 14.5h9"/></svg>`,
+      scroll: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`,
       crown: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 18h18M5 15l-1-8 5 4 3-6 3 6 5-4-1 8H5z"/></svg>`,
       globe: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>`,
       globeSm: `<svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>`,
@@ -467,6 +1797,8 @@
     // =========================================================================
     const SUPPORTED_LANGS = ['ko', 'en', 'ru', 'es'];
     let currentLang = 'ko';
+    let currentSkillBranch = 'handyman';
+    let showRecommendedOnly = false;
     let toastTimer = null;
 
     /**
@@ -506,19 +1838,23 @@
         }
       });
 
-      renderPage();
-    }
+      document.querySelectorAll('.modal-lang-btn').forEach(btn => {
+        const isActive = btn.dataset.modalLang === lang;
+        if (isActive) {
+          btn.className = 'modal-lang-btn px-2.5 py-1 text-[11px] font-bold rounded-full bg-white text-slate-900 shadow-sm transition-all';
+        } else {
+          btn.className = 'modal-lang-btn px-2.5 py-1 text-[11px] font-medium rounded-full text-white/75 hover:text-white hover:bg-white/10 transition-all';
+        }
+      });
 
-    /**
-     * 아바타 렌더링 (커스텀 이미지 URL 우선, 없으면 기본 SVG 방패 엠블럼)
-     */
-    function renderAvatar() {
-      const container = document.getElementById('guildAvatarContainer');
-      const customUrl = (SITE_CONFIG.profile.avatarImageUrl || '').trim();
-      if (customUrl) {
-        container.innerHTML = `<img src="${customUrl}" alt="3ON Guild Emblem" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML = DEFAULT_GUILD_EMBLEM_SVG" />`;
-      } else {
-        container.innerHTML = DEFAULT_GUILD_EMBLEM_SVG;
+      renderPage();
+
+      // 열려 있는 모달이 있으면 언어를 즉시 반영
+      if (!document.getElementById('revivalSummaryModal').classList.contains('hidden')) {
+        renderRevivalSummaryModal();
+      }
+      if (!document.getElementById('lordSkillModal').classList.contains('hidden')) {
+        renderLordSkillModal();
       }
     }
 
@@ -565,9 +1901,6 @@
               const colorCls = COLOR_STYLES[link.color] || COLOR_STYLES.slate;
               const iconSvg = ICONS[link.icon] || ICONS.globe;
               const badgeCls = BADGE_STYLES[link.badgeStyle] || BADGE_STYLES.indigo;
-              const targetUrl = typeof link.url === 'string'
-                ? link.url
-                : (link.url[lang] || link.url.en || link.url.ko);
               const badgeHtml = link.badge
                 ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide ${badgeCls}">${link.badge}</span>`
                 : '';
@@ -591,23 +1924,32 @@
                 }
               }
 
-              return `
-                <a href="${targetUrl}" target="_blank" rel="noopener noreferrer"
-                  class="group flex items-center gap-3.5 p-3.5 rounded-2xl bg-white dark:bg-slate-800/75 border border-slate-200/80 dark:border-slate-700/70 shadow-inpock hover:shadow-inpock-hover hover:border-indigo-200 dark:hover:border-indigo-500/40 hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200">
-                  <div class="w-11 h-11 rounded-xl ${colorCls} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    ${iconSvg}
+              const cardInner = `
+                <div class="w-11 h-11 rounded-xl ${colorCls} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  ${iconSvg}
+                </div>
+                <div class="min-w-0 flex-1 text-left">
+                  <div class="flex items-center flex-wrap gap-y-0.5">
+                    <span class="text-sm font-bold text-slate-900 dark:text-white truncate">${link.title[lang]}</span>
+                    ${badgeHtml}
                   </div>
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center flex-wrap gap-y-0.5">
-                      <span class="text-sm font-bold text-slate-900 dark:text-white truncate">${link.title[lang]}</span>
-                      ${badgeHtml}
-                    </div>
-                    ${link.subtitle ? `<div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">${link.subtitle[lang]}</div>` : ''}
-                    ${tipHtml}
-                  </div>
-                  ${ICONS.chevron}
-                </a>
+                  ${link.subtitle ? `<div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">${link.subtitle[lang]}</div>` : ''}
+                  ${tipHtml}
+                </div>
+                ${ICONS.chevron}
               `;
+
+              const cardClass = 'w-full group flex items-center gap-3.5 p-3.5 rounded-2xl bg-white dark:bg-slate-800/75 border border-slate-200/80 dark:border-slate-700/70 shadow-inpock hover:shadow-inpock-hover hover:border-indigo-200 dark:hover:border-indigo-500/40 hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200';
+
+              if (link.action) {
+                return `<button type="button" onclick="${link.action}()" class="${cardClass}">${cardInner}</button>`;
+              }
+
+              const targetUrl = typeof link.url === 'string'
+                ? link.url
+                : (link.url[lang] || link.url.en || link.url.ko);
+
+              return `<a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="${cardClass}">${cardInner}</a>`;
             }).join('')}
           </div>
         </div>
@@ -616,6 +1958,342 @@
       // 4. 하단 링크 복사 버튼 문구
       document.getElementById('copyBtnLabel').textContent = SITE_CONFIG.ui.copyHubLink[lang];
     }
+
+    // =========================================================================
+    // 모달 제어 & 렌더링 (부흥의 시대 간단 요약 / 영주 특기 추천 스킬)
+    // =========================================================================
+
+    function openRevivalSummary() {
+      renderRevivalSummaryModal();
+      const modal = document.getElementById('revivalSummaryModal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function openLordSkills(branch) {
+      if (branch === 'handyman' || branch === 'commander') {
+        currentSkillBranch = branch;
+      }
+      renderLordSkillModal();
+      const modal = document.getElementById('lordSkillModal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function handleBackdropClick(event, modalId) {
+      if (event.target && event.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    function setSkillBranch(branch) {
+      currentSkillBranch = branch;
+      renderLordSkillModal();
+      const body = document.getElementById('skillModalBody');
+      if (body) body.scrollTop = 0;
+    }
+
+    function toggleRecommendedOnly() {
+      showRecommendedOnly = !showRecommendedOnly;
+      renderLordSkillModal();
+    }
+
+    /**
+     * 모달 1: 부흥의 시대 간단 요약 렌더링
+     */
+    function renderRevivalSummaryModal() {
+      const lang = currentLang;
+      const data = REVIVAL_SUMMARY_DATA;
+
+      document.getElementById('summaryModalBadge').textContent = data.badge[lang];
+      document.getElementById('summaryModalTitle').textContent = data.title[lang];
+
+      const accentMap = {
+        emerald: 'bg-emerald-600 text-white',
+        indigo: 'bg-indigo-600 text-white',
+        rose: 'bg-rose-600 text-white',
+        amber: 'bg-amber-500 text-white',
+        violet: 'bg-violet-600 text-white',
+        sky: 'bg-sky-600 text-white'
+      };
+
+      const bodyEl = document.getElementById('summaryModalBody');
+      bodyEl.innerHTML = data.sections.map(sec => {
+        const badgeCls = accentMap[sec.accent] || accentMap.indigo;
+
+        const pointsHtml = sec.points && sec.points[lang]
+          ? `<ul class="space-y-1.5 text-[13px] text-slate-700 dark:text-slate-200 leading-relaxed">
+              ${sec.points[lang].map(p => `<li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0"></span><span>${p}</span></li>`).join('')}
+            </ul>`
+          : '';
+
+        const badgesHtml = sec.badges && sec.badges[lang]
+          ? `<div class="flex flex-wrap gap-2 mt-1">
+              ${sec.badges[lang].map(b => `<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30">${b}</span>`).join('')}
+            </div>`
+          : '';
+
+        const subBoxHtml = sec.subLabel && sec.subItems && sec.subItems[lang]
+          ? `<div class="mt-3 p-3 rounded-xl bg-slate-100/85 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">${sec.subLabel[lang]}</div>
+              <ul class="space-y-1 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                ${sec.subItems[lang].map(item => `<li class="flex items-start gap-1.5"><span class="text-indigo-500 dark:text-indigo-400 font-bold">·</span><span>${item}</span></li>`).join('')}
+              </ul>
+            </div>`
+          : '';
+
+        const tipHtml = sec.tip && sec.tip[lang]
+          ? `<div class="mt-2.5 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/90 dark:border-amber-500/30 text-xs font-semibold text-amber-800 dark:text-amber-200 leading-relaxed">
+              ${sec.tip[lang]}
+            </div>`
+          : '';
+
+        return `
+          <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center gap-2.5 mb-2.5">
+              <span class="w-6 h-6 rounded-lg ${badgeCls} text-xs font-extrabold flex items-center justify-center shrink-0">${sec.num}</span>
+              <h4 class="text-sm sm:text-[15px] font-extrabold text-slate-900 dark:text-white">${sec.title[lang]}</h4>
+            </div>
+            ${pointsHtml}
+            ${badgesHtml}
+            ${subBoxHtml}
+            ${tipHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 원본 아이콘 이미지 로드 실패 시(미업로드 시) 깨진 이미지 대신 표시하는 깔끔한 스킬 타입 슬롯
+     * (원본 사진을 임의로 가공·재창작하지 않고, icons/ 폴더에 원본을 넣으면 즉시 원본 표시)
+     */
+    function handleSkillIconFallback(imgEl, typeCode, lvNum) {
+      const parent = imgEl.parentElement;
+      if (!parent) return;
+      const isAct = typeCode === 'active';
+      const badgeColor = isAct
+        ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/35'
+        : 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-500/20 dark:text-sky-300 dark:border-sky-500/35';
+      parent.innerHTML = `
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl border ${badgeColor} flex flex-col items-center justify-center select-none">
+          <span class="text-[10px] font-black tracking-wider uppercase leading-none">${isAct ? 'ACT' : 'PAS'}</span>
+          <span class="mt-1 text-[11px] font-extrabold leading-none">Lv.${lvNum}</span>
+        </div>
+      `;
+    }
+
+    /**
+     * 개별 스킬 카드 HTML 생성
+     */
+    function buildSkillCardHtml(skill, tierLv, lang, branchTheme) {
+      const isRec = skill.rec > 0;
+      const stars = isRec ? '★'.repeat(skill.rec) : '';
+      const typeLabel = skill.type === 'active' ? LORD_SKILL_UI.active[lang] : LORD_SKILL_UI.passive[lang];
+      const maxLabel = `${LORD_SKILL_UI.maxLv[lang]} Lv.${skill.maxLv}`;
+      const isActive = skill.type === 'active';
+
+      const cardBg = isRec
+        ? 'bg-gradient-to-br from-orange-50 via-amber-50/80 to-orange-100/75 dark:from-amber-950/55 dark:via-orange-950/40 dark:to-slate-900 border-orange-300 dark:border-amber-500/50 ring-1 ring-orange-200/80 dark:ring-amber-500/25'
+        : 'bg-white dark:bg-slate-900/95 border-slate-200/90 dark:border-slate-700/80';
+
+      const titleColor = isRec
+        ? 'text-red-600 dark:text-amber-300'
+        : (branchTheme === 'crimson' ? 'text-slate-900 dark:text-slate-100' : 'text-slate-900 dark:text-slate-100');
+
+      const typePillCls = isActive
+        ? 'bg-amber-100/90 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+        : 'bg-sky-100/90 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300';
+
+      const noteHtml = skill.note && skill.note[lang]
+        ? `<p class="mt-1.5 text-[11px] font-bold text-rose-600 dark:text-rose-400 leading-snug">${skill.note[lang]}</p>`
+        : '';
+
+      const cdHtml = skill.cd
+        ? `<span class="text-[11px] font-bold text-amber-700 dark:text-amber-400 shrink-0">${LORD_SKILL_UI.cooldown[lang]} ${skill.cd}</span>`
+        : '';
+
+      const iconSrc = skill.iconUrl || `./icons/${skill.iconFile}`;
+
+      return `
+        <div class="rounded-2xl border p-3 sm:p-3.5 shadow-sm transition-all ${cardBg}">
+          <div class="flex items-start gap-3">
+            <!-- 원본 아이콘 슬롯 (공식 URL 또는 ./icons/ 원본 파일 1:1 무가공 표시) -->
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden shrink-0 flex items-center justify-center bg-slate-100 dark:bg-slate-800">
+              <img src="${iconSrc}" alt="${skill.name[lang]}" referrerpolicy="no-referrer"
+                class="w-full h-full object-contain"
+                onerror="handleSkillIconFallback(this, '${skill.type}', ${tierLv})" />
+            </div>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <h5 class="text-[13px] sm:text-sm font-extrabold leading-snug ${titleColor}">
+                  ${stars ? `<span class="mr-0.5 text-red-600 dark:text-amber-400">${stars}</span>` : ''}${skill.name[lang]}
+                </h5>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap ${typePillCls}">
+                  ${typeLabel} · ${maxLabel}
+                </span>
+              </div>
+
+              <p class="mt-1.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                ${skill.desc[lang]}
+              </p>
+              ${noteHtml}
+            </div>
+          </div>
+
+          <!-- 하단 레벨별 수치 및 쿨타임 -->
+          <div class="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-snug">${skill.levels[lang]}</span>
+            ${cdHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 모달 2: 영주 특기 추천 스킬트리 렌더링
+     */
+    function renderLordSkillModal() {
+      const lang = currentLang;
+      const tree = LORD_SKILL_TREES[currentSkillBranch];
+      const isCrimson = tree.theme === 'crimson';
+
+      // 1. 헤더 테마 및 타이틀
+      const headerEl = document.getElementById('skillModalHeader');
+      headerEl.className = `px-4 sm:px-6 py-4 text-white shrink-0 transition-colors duration-300 ${
+        isCrimson
+          ? 'bg-gradient-to-r from-[#3a1620] via-[#4a1c28] to-[#2e121a]'
+          : 'bg-gradient-to-r from-[#172542] via-[#1f3256] to-[#16223c]'
+      }`;
+
+      document.getElementById('skillModalTitle').textContent = tree.title[lang];
+      document.getElementById('skillModalSubNote').textContent = tree.subNote[lang];
+
+      // 2. 탭 버튼 스타일
+      const tabH = document.getElementById('tabHandyman');
+      const tabC = document.getElementById('tabCommander');
+      tabH.textContent = LORD_SKILL_UI.tabHandyman[lang];
+      tabC.textContent = LORD_SKILL_UI.tabCommander[lang];
+
+      tabH.className = currentSkillBranch === 'handyman'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition-all'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-white/75 hover:text-white transition-all';
+      tabC.className = currentSkillBranch === 'commander'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition-all'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-white/75 hover:text-white transition-all';
+
+      // 3. 추천 필터 버튼
+      const recBtn = document.getElementById('recFilterBtn');
+      recBtn.textContent = showRecommendedOnly ? LORD_SKILL_UI.filterActive[lang] : LORD_SKILL_UI.filterAll[lang];
+      recBtn.className = showRecommendedOnly
+        ? 'px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-400 text-slate-950 border border-amber-300 shadow-sm transition-all'
+        : 'px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-all';
+
+      // 4. 상단 3열 안내 배너 + 스킬트리 본문
+      const pillarBg = isCrimson
+        ? 'bg-[#3d1a24] text-white border-[#5c2736]'
+        : 'bg-[#1e2f4d] text-white border-[#324a73]';
+
+      const maxPillarBg = isCrimson
+        ? 'bg-[#541c28] text-amber-200 border-amber-400/50'
+        : 'bg-[#4d1e2b] text-amber-200 border-amber-400/50';
+
+      const visibleTiers = tree.tiers.filter(tier => {
+        if (!showRecommendedOnly) return true;
+        return tier.left.rec > 0 || tier.right.rec > 0;
+      });
+
+      const bodyEl = document.getElementById('skillModalBody');
+      bodyEl.innerHTML = `
+        <!-- 상단 안내 배너 (시트 상단 구조 반영) -->
+        <div class="grid grid-cols-1 md:grid-cols-[1fr_132px_1fr] gap-2.5 items-center mb-4">
+          <div class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm">
+            ${tree.leftBanner[lang]}
+          </div>
+          <div class="px-3 py-2 rounded-xl ${pillarBg} border text-center text-xs font-extrabold tracking-wide shadow-sm">
+            ${LORD_SKILL_UI.topBadge[lang]}
+          </div>
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50/95 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-500/35 text-xs font-bold text-amber-800 dark:text-amber-200 shadow-sm">
+            <span class="text-center sm:text-left flex-1">${tree.rightBanner[lang]}</span>
+            <span class="px-2 py-0.5 rounded-md bg-white/90 dark:bg-slate-900/90 text-[10px] font-extrabold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 whitespace-nowrap shrink-0">
+              ${LORD_SKILL_UI.direction[lang]}
+            </span>
+          </div>
+        </div>
+
+        <!-- Lv.40 MAX → Lv.1 START 3단 스킬트리 -->
+        <div class="space-y-3.5">
+          ${visibleTiers.map((tier, idx) => {
+            const leftVisible = !showRecommendedOnly || tier.left.rec > 0;
+            const rightVisible = !showRecommendedOnly || tier.right.rec > 0;
+            const nodeCls = tier.lv === 40 ? maxPillarBg : pillarBg;
+
+            const leftHtml = leftVisible
+              ? buildSkillCardHtml(tier.left, tier.lv, lang, tree.theme)
+              : `<div class="hidden md:flex items-center justify-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-[11px] text-slate-400 dark:text-slate-600 p-4">—</div>`;
+
+            const rightHtml = rightVisible
+              ? buildSkillCardHtml(tier.right, tier.lv, lang, tree.theme)
+              : `<div class="hidden md:flex items-center justify-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-[11px] text-slate-400 dark:text-slate-600 p-4">—</div>`;
+
+            return `
+              <div class="relative">
+                <!-- 모바일 전용 티어 헤더 -->
+                <div class="md:hidden flex items-center gap-2 mb-2">
+                  <div class="flex-1 h-px bg-slate-300/80 dark:bg-slate-700"></div>
+                  <span class="px-3 py-1 rounded-full ${nodeCls} border text-[11px] font-extrabold tracking-wide shadow-sm">
+                    ${LORD_SKILL_UI.specialtyPrefix[lang]} Lv.${tier.lv} (${tier.tierLabel})
+                  </span>
+                  <div class="flex-1 h-px bg-slate-300/80 dark:bg-slate-700"></div>
+                </div>
+
+                <!-- 3단 대칭 트리 (좌 스킬 / 중앙 티어 기둥 / 우 스킬) -->
+                <div class="grid grid-cols-1 md:grid-cols-[1fr_132px_1fr] gap-2.5 md:gap-3 items-stretch">
+                  ${leftHtml}
+
+                  <!-- 데스크탑 중앙 전문화 레벨 기둥 -->
+                  <div class="hidden md:flex flex-col items-center justify-center relative">
+                    ${idx > 0 ? `<div class="text-[10px] text-slate-400 dark:text-slate-500 leading-none mb-1">▲</div>` : ''}
+                    <div class="w-full py-3.5 px-2 rounded-2xl ${nodeCls} border shadow-sm text-center flex flex-col items-center justify-center">
+                      <span class="text-[10px] font-semibold opacity-80">${LORD_SKILL_UI.specialtyPrefix[lang]}</span>
+                      <span class="text-base font-black tracking-tight mt-0.5">Lv.${tier.lv}</span>
+                      <span class="text-[10px] font-bold opacity-85 mt-0.5">(${tier.tierLabel})</span>
+                    </div>
+                  </div>
+
+                  ${rightHtml}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      // 5. 하단 공식 가이드 링크
+      const guideLang = lang === 'es' ? 'en' : lang;
+      const guideUrl = `https://lastasylum.gg/${guideLang}/guides/lord-specialty`;
+      document.getElementById('skillModalFooter').innerHTML = `
+        <a href="${guideUrl}" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 font-semibold text-amber-300 hover:text-amber-200 hover:underline transition-colors">
+          <span>${LORD_SKILL_UI.moreInfo[lang]}</span>
+          <span class="break-all">${guideUrl}</span>
+        </a>
+      `;
+    }
+
+    // ESC 키로 열려있는 모달 닫기
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal('revivalSummaryModal');
+        closeModal('lordSkillModal');
+      }
+    });
 
     // =========================================================================
     // 테마(다크모드), 링크 복사, 토스트 알림 및 초기 실행
@@ -710,6 +2388,29 @@
         toast.classList.add('hidden');
         toast.classList.remove('toast-show');
       }, 2400);
+    }
+
+    /**
+     * 길드 프로필 아바타(커스텀 이미지 또는 기본 3ON 295 방패 엠블럼 SVG) 렌더링
+     */
+    function renderAvatar() {
+      const container = document.getElementById('guildAvatarContainer');
+      if (!container) return;
+
+      const customUrl = (SITE_CONFIG.profile && SITE_CONFIG.profile.avatarImageUrl || '').trim();
+      if (customUrl) {
+        const img = document.createElement('img');
+        img.src = customUrl;
+        img.alt = '3ON Guild Emblem';
+        img.className = 'w-full h-full object-cover';
+        img.onerror = function () {
+          container.innerHTML = DEFAULT_GUILD_EMBLEM_SVG;
+        };
+        container.innerHTML = '';
+        container.appendChild(img);
+      } else {
+        container.innerHTML = DEFAULT_GUILD_EMBLEM_SVG;
+      }
     }
 
     /**
